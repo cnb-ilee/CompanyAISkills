@@ -30,3 +30,8 @@ $RECYCLE.BIN/
 .idea/
 *.swp
 *.swo
+
+# Downloaded media / output folders
+*_Images/
+downloads/
+
