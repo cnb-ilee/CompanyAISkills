@@ -8,7 +8,7 @@ A private repository of practical scripts, utilities, skills, and automation not
 
 | Script | Description |
 | :--- | :--- |
-| [`DownloadImage.py`](./DownloadImage.py) | Downloads menu and product images sequentially from KwickPOS / KwickMenu online ordering endpoints. Features rate limiting, image validation, and automatic skipping of already downloaded files. |
+| [`DownloadImage.py`](./DownloadImage.py) | Downloads menu and product images sequentially from KwickPOS / KwickMenu online ordering endpoints using CLI parameters for store name and start/end number range. Features rate limiting, image validation, and automatic skipping of already downloaded files. |
 
 ## Skills & Technical Notes
 

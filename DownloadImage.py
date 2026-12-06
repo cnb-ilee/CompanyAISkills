@@ -1,126 +1,187 @@
-
 """
 KwickPOS / KwickMenu Online Order Image Scraper & Downloader
 =============================================================
 
 Description:
     This script automates downloading product/menu item images from a KwickPOS /
-    KwickMenu online ordering site (e.g., Mama Chicken). It scans a configurable
-    sequential range of image IDs (e.g., 1.jpg to 200.jpg) and saves valid images
-    to a designated local folder.
+    KwickMenu online ordering site for a specified store. It scans a configurable
+    sequential range of image IDs (e.g., 1.jpg to 200.jpg) from
+    `https://<store_name>.kwickmenu.com/img/` and saves valid images to a local
+    folder named `<store_name>_Images`.
 
 Key Features & Workflow:
-    1. Sequential Fetching:
-       Iterates from START_NUMBER through END_NUMBER, constructing target URLs.
-    2. Smart Resumption & Deduplication:
+    1. Command-Line Parameters:
+       Accepts the store name (subdomain) and start/end image numbers as CLI
+       arguments so it can be reused across any KwickMenu store without editing code.
+    2. Sequential Fetching:
+       Iterates from start_number through end_number, constructing target URLs.
+    3. Smart Resumption & Deduplication:
        Checks if an image file already exists locally; skips to save bandwidth and time.
-    3. Content Validation:
+    4. Content Validation:
        Inspects HTTP response headers (Content-Type) to confirm the file is an image
        before writing to disk, avoiding corrupt/HTML error downloads.
-    4. Anti-Scraping / Rate Limit Protection:
+    5. Anti-Scraping / Rate Limit Protection:
        - Uses a persistent HTTP session with custom User-Agent headers.
        - Adds a polite randomized delay (MIN_DELAY to MAX_DELAY seconds) between requests.
        - Gracefully halts execution if server rate limiting (HTTP 429) is encountered.
-    5. Robust Error Handling:
+    6. Robust Error Handling:
        - Handles 404 (file not found) and general network/connection failures cleanly.
        - Implements a request timeout (20s) to prevent hanging.
-    6. Run Summary:
+    7. Run Summary:
        Outputs totals for downloaded, skipped, and failed attempts upon completion.
 
 Requirements:
     pip install requests
 
-Configuration:
-    - BASE_URL: The base image endpoint URL.
-    - SAVE_FOLDER: Directory where downloaded images will be stored.
-    - START_NUMBER / END_NUMBER: Range of numeric image filenames to attempt.
-    - MIN_DELAY / MAX_DELAY: Range of random delay (seconds) between requests.
+Usage:
+    python DownloadImage.py <store_name> [start_number] [end_number]
+
+Examples:
+    python DownloadImage.py example_store 1 200
+    python DownloadImage.py example_store 50 150
+    python DownloadImage.py example_store           # Defaults to 1..200
+    python DownloadImage.py example_store 1 100 --output CustomFolder
 """
 
+import argparse
 import os
-import time
 import random
+import re
+import time
 import requests
-
-BASE_URL = "https://example_store.kwickmenu.com/img/"
-SAVE_FOLDER = "ExampleStore_Images"
-
-START_NUMBER = 1
-END_NUMBER = 200
 
 # Request delay: 3–6 seconds
 MIN_DELAY = 3
 MAX_DELAY = 6
 
-os.makedirs(SAVE_FOLDER, exist_ok=True)
 
-session = requests.Session()
-session.headers.update({
-    "User-Agent": "Mozilla/5.0"
-})
+def parse_args():
+    """Parse and validate command-line arguments."""
+    parser = argparse.ArgumentParser(
+        description="Download sequential menu images from a KwickMenu online ordering store."
+    )
+    parser.add_argument(
+        "store_name",
+        help="Store subdomain name on kwickmenu.com (e.g., 'example_store' for example_store.kwickmenu.com).",
+    )
+    parser.add_argument(
+        "start_number",
+        nargs="?",
+        type=int,
+        default=1,
+        help="Starting image number (default: 1).",
+    )
+    parser.add_argument(
+        "end_number",
+        nargs="?",
+        type=int,
+        default=200,
+        help="Ending image number, inclusive (default: 200).",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default=None,
+        help="Optional custom output folder (default: <store_name>_Images).",
+    )
 
-downloaded = 0
-skipped = 0
-failed = 0
+    args = parser.parse_args()
 
-for i in range(START_NUMBER, END_NUMBER + 1):
+    store = args.store_name.strip().lower()
+    if not re.fullmatch(r"[a-z0-9-]+", store):
+        parser.error("store_name must contain only letters, numbers, or hyphens.")
 
-    filename = f"{i}.jpg"
-    image_url = BASE_URL + filename
-    save_path = os.path.join(SAVE_FOLDER, filename)
+    if args.start_number < 0:
+        parser.error("start_number must be 0 or greater.")
+    if args.end_number < args.start_number:
+        parser.error("end_number must be greater than or equal to start_number.")
 
-    # Skip existing files
-    if os.path.exists(save_path):
-        print(f"[SKIP] {filename} already exists")
-        skipped += 1
-        continue
+    args.store_name = store
+    if not args.output:
+        args.output = f"{store}_Images"
 
-    try:
-        response = session.get(image_url, timeout=20)
+    return args
 
-        if response.status_code == 200:
 
-            content_type = response.headers.get("Content-Type", "")
+def download_images(store_name: str, start_number: int, end_number: int, save_folder: str) -> None:
+    """Download sequential images from <store_name>.kwickmenu.com/img/ into save_folder."""
+    base_url = f"https://{store_name}.kwickmenu.com/img/"
+    os.makedirs(save_folder, exist_ok=True)
 
-            if content_type.lower().startswith("image/"):
-                with open(save_path, "wb") as file:
-                    file.write(response.content)
+    print(f"Store:  {store_name} ({base_url})")
+    print(f"Range:  {start_number} to {end_number}")
+    print(f"Output: {save_folder}\n")
 
-                print(f"[OK] Downloaded {filename}")
-                downloaded += 1
+    downloaded = 0
+    skipped = 0
+    failed = 0
 
-            else:
-                print(f"[SKIP] {filename} is not an image")
+    with requests.Session() as session:
+        session.headers.update({"User-Agent": "Mozilla/5.0"})
+
+        for i in range(start_number, end_number + 1):
+            filename = f"{i}.jpg"
+            image_url = base_url + filename
+            save_path = os.path.join(save_folder, filename)
+
+            # Skip existing files
+            if os.path.exists(save_path):
+                print(f"[SKIP] {filename} already exists")
                 skipped += 1
+                continue
 
-        elif response.status_code == 404:
-            print(f"[NOT FOUND] {filename}")
-            skipped += 1
+            try:
+                response = session.get(image_url, timeout=20)
 
-        elif response.status_code == 429:
-            print("[WARNING] Server rate limit detected.")
-            print("Stopping to avoid further requests.")
-            failed += 1
-            break
+                if response.status_code == 200:
+                    content_type = response.headers.get("Content-Type", "")
 
-        else:
-            print(f"[ERROR] {filename}: HTTP {response.status_code}")
-            failed += 1
+                    if content_type.lower().startswith("image/"):
+                        with open(save_path, "wb") as file:
+                            file.write(response.content)
 
-    except requests.RequestException as e:
-        print(f"[ERROR] {filename}: {e}")
-        failed += 1
+                        print(f"[OK] Downloaded {filename}")
+                        downloaded += 1
+                    else:
+                        print(f"[SKIP] {filename} is not an image")
+                        skipped += 1
 
-    # Random delay between requests
-    if i < END_NUMBER:
-        delay = random.uniform(MIN_DELAY, MAX_DELAY)
-        print(f"Waiting {delay:.1f} seconds...\n")
-        time.sleep(delay)
+                elif response.status_code == 404:
+                    print(f"[NOT FOUND] {filename}")
+                    skipped += 1
 
-session.close()
+                elif response.status_code == 429:
+                    print("[WARNING] Server rate limit detected.")
+                    print("Stopping to avoid further requests.")
+                    failed += 1
+                    break
 
-print("\n========== SUMMARY ==========")
-print(f"Downloaded: {downloaded}")
-print(f"Skipped:    {skipped}")
-print(f"Failed:     {failed}")
-print("=============================")
+                else:
+                    print(f"[ERROR] {filename}: HTTP {response.status_code}")
+                    failed += 1
+
+            except requests.RequestException as e:
+                print(f"[ERROR] {filename}: {e}")
+                failed += 1
+
+            # Random delay between requests
+            if i < end_number:
+                delay = random.uniform(MIN_DELAY, MAX_DELAY)
+                print(f"Waiting {delay:.1f} seconds...\n")
+                time.sleep(delay)
+
+    print("\n========== SUMMARY ==========")
+    print(f"Downloaded: {downloaded}")
+    print(f"Skipped:    {skipped}")
+    print(f"Failed:     {failed}")
+    print("=============================")
+
+
+if __name__ == "__main__":
+    cli_args = parse_args()
+    download_images(
+        store_name=cli_args.store_name,
+        start_number=cli_args.start_number,
+        end_number=cli_args.end_number,
+        save_folder=cli_args.output,
+    )
