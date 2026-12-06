@@ -12,7 +12,9 @@ A private monorepo of practical work scripts, small desktop utilities, reusable 
 - **Run KwickPOS GUI:** `python src/kwickpos_image_downloader/kwickpos_gui.py`
 - **Run KwickPOS CLI:** `python src/kwickpos_image_downloader/DownloadImage.py <store_name> [start] [end] [--menu <file>]`
 - **Build Windows `.exe`:** `python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py`
-- **Syntax check:** `python -m py_compile src/kwickpos_image_downloader/*.py`
+- **Run Clover Exporter:** `python src/clover_customer_export/export_customers.py -m <MERCHANT_ID> --test`
+- **Run Clover Importer:** `python src/clover_customer_export/import_customers.py -i <FILE> --dry-run`
+- **Syntax check:** `python -m py_compile src/kwickpos_image_downloader/*.py` (pass explicit paths in PowerShell)
 
 ## Project Structure
 - `src/<project_name>/` — Self-contained subfolder per small tool or script project

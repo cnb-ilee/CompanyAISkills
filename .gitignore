@@ -25,9 +25,15 @@ dist/
 *.tmp
 *.bak
 
-# Downloaded media / output folders
+# Downloaded media / output folders & exported PII
 *_Images/
 downloads/
+output/
+output*/
+*.csv
+*.jsonl
+*.zip
+*_checkpoint.json
 
 # Operating System Files
 Thumbs.db

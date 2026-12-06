@@ -32,6 +32,13 @@ python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownl
 | [`DownloadImage.py`](./src/kwickpos_image_downloader/DownloadImage.py) | CLI wrapper around `kwickpos_downloader` and `kwickpos_menu` for downloading KwickPOS images from the terminal. |
 | [`RenameImages.py`](./src/kwickpos_image_downloader/RenameImages.py) | CLI utility to rename already-downloaded KwickPOS `<ID>.jpg` images to `<Category>_<ItemName>.jpg` using a KwickPOS `.csv` or `.xlsx` menu export. |
 
+### Clover Customer Export ([`src/clover_customer_export/`](./src/clover_customer_export/)) — `v1.0.0`
+| File | Description |
+| :--- | :--- |
+| [`clover_client.py`](./src/clover_customer_export/clover_client.py) | Dependency-free Clover REST API v3 client, `.env` loader, and exponential-backoff retry utilities. |
+| [`export_customers.py`](./src/clover_customer_export/export_customers.py) | Resumable Clover customer exporter for 100k+ records with clean filtering and 80k-row CSV chunking. |
+| [`import_customers.py`](./src/clover_customer_export/import_customers.py) | Resumable, rate-limited Clover customer importer with a mandatory 3-record test gate and bounded concurrency. |
+
 ## AI Skills (`skills/`)
 
 | Skill | Version | Description |
@@ -57,5 +64,6 @@ HelpfulScript/
 ├── skills/                             # Reusable AI skills (one folder per skill)
 │   └── korean-pos-merchant-support/
 └── src/                                # Small tools & scripts (one folder per project)
+    ├── clover_customer_export/
     └── kwickpos_image_downloader/
 ```
