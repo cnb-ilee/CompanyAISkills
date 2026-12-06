@@ -9,6 +9,7 @@ A private repository of practical scripts, utilities, skills, and automation not
 | Script | Description |
 | :--- | :--- |
 | [`DownloadImage.py`](./DownloadImage.py) | Downloads menu and product images sequentially from KwickPOS / KwickMenu online ordering endpoints using CLI parameters for store name and start/end number range. Features rate limiting, image validation, and automatic skipping of already downloaded files. |
+| [`RenameImages.py`](./RenameImages.py) | Renames downloaded KwickPOS `<ID>.jpg` images to `<Category>_<ItemName>.jpg` using a KwickPOS menu export (`.csv` or `.xlsx`). Safely sanitizes filenames, handles duplicate names, and supports `--dry-run` previews. |
 
 ## Skills & Technical Notes
 
