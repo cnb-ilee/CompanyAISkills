@@ -23,7 +23,7 @@ python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownl
 
 ## Available Projects (`src/`)
 
-### KwickPOS Image Downloader ([`src/kwickpos_image_downloader/`](./src/kwickpos_image_downloader/))
+### KwickPOS Image Downloader ([`src/kwickpos_image_downloader/`](./src/kwickpos_image_downloader/)) — `v1.0.0`
 | File | Description |
 | :--- | :--- |
 | [`kwickpos_gui.py`](./src/kwickpos_image_downloader/kwickpos_gui.py) | Desktop GUI (and `.exe` entrypoint) for downloading KwickPOS / KwickMenu images with customer name, range (default 1–200), and optional Excel/CSV menu file. Rejects placeholder images under 50 bytes and stops gracefully after 10 consecutive missing/invalid images. |
@@ -34,9 +34,9 @@ python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownl
 
 ## AI Skills (`skills/`)
 
-| Skill | Description |
-| :--- | :--- |
-| [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | AI skill prompt that turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and automatically fills in missing troubleshooting steps. |
+| Skill | Version | Description |
+| :--- | :--- | :--- |
+| [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | AI skill prompt that turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and automatically fills in missing troubleshooting steps. |
 
 ## Technical Notes & Docs (`docs/`)
 

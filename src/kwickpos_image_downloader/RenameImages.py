@@ -19,6 +19,7 @@ import argparse
 import os
 
 from kwickpos_menu import load_menu_items, sanitize_filename
+from version import __version__
 
 
 def rename_images(image_folder: str, menu_path: str, dry_run: bool = False) -> None:
@@ -75,6 +76,12 @@ def rename_images(image_folder: str, menu_path: str, dry_run: bool = False) -> N
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Rename downloaded KwickPOS <ID>.jpg images to <Category>_<ItemName>.jpg."
+    )
+    parser.add_argument(
+        "-v",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument("image_folder", help="Folder containing <ID>.jpg images.")
     parser.add_argument("menu_file", help="Path to KwickPOS menu export (.csv or .xlsx).")

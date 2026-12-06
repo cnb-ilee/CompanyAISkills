@@ -33,12 +33,19 @@ from kwickpos_downloader import (
     download_images,
 )
 from kwickpos_menu import load_menu_items
+from version import __version__
 
 
 def parse_args():
     """Parse and validate command-line arguments."""
     parser = argparse.ArgumentParser(
         description="Download sequential menu images from a KwickMenu online ordering store."
+    )
+    parser.add_argument(
+        "-v",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument(
         "store_name",

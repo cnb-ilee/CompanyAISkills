@@ -26,6 +26,7 @@ A private monorepo of practical work scripts, small desktop utilities, reusable 
 3. **Catalog in README:** Whenever a new project under `src/`, skill under `skills/`, or doc under `docs/` is added, update `README.md` with a 1–2 sentence description.
 4. **Never Commit Secrets or Build Artifacts:** Keep `.env`, API tokens, `dist/`, `build/`, `*.exe`, and `*_Images/` untracked via `.gitignore`.
 5. **Skill Linking:** When adding a new skill under `skills/<skill-name>/`, link it with `new-project-setup/scripts/link_skill.ps1` if live cross-agent testing is needed.
+6. **Independent Versioning:** Keep semantic versions (`MAJOR.MINOR.PATCH`) per project (`src/<project_name>/version.py`) and per skill (`version:` in `skills/<skill-name>/SKILL.md` frontmatter), and update `README.md` when bumping versions.
 
 ## Version Control
 - Default branch: `main` (private GitHub repository)

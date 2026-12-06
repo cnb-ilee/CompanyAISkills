@@ -1,5 +1,6 @@
 ---
 name: korean-pos-merchant-support
+version: 1.0.0
 description: Rephrase rough English or Korean notes from a POS ISO agent into polite, clear, and step-by-step Korean emails and SMS/KakaoTalk messages tailored for older Korean business owners who are uncomfortable with technology. Automatically fills in missing troubleshooting steps.
 ---
 
