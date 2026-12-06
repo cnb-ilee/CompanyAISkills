@@ -19,6 +19,16 @@ dist/
 *.egg-info/
 *.spec
 
+# Built binaries & temporary files
+*.exe
+*.log
+*.tmp
+*.bak
+
+# Downloaded media / output folders
+*_Images/
+downloads/
+
 # Operating System Files
 Thumbs.db
 ehthumbs.db
@@ -31,8 +41,3 @@ $RECYCLE.BIN/
 .idea/
 *.swp
 *.swo
-
-# Downloaded media / output folders
-*_Images/
-downloads/
-
