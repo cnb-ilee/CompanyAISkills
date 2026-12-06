@@ -42,6 +42,7 @@ Examples:
     python DownloadImage.py example_store 50 150
     python DownloadImage.py example_store           # Defaults to 1..200
     python DownloadImage.py example_store 1 100 --output CustomFolder
+    python DownloadImage.py example_store 1 100 --min-delay 0.2 --max-delay 0.5
 """
 
 import argparse
@@ -51,9 +52,9 @@ import re
 import time
 import requests
 
-# Request delay: 3–6 seconds
-MIN_DELAY = 3
-MAX_DELAY = 6
+# Default request delay: 0.5–1.5 seconds
+DEFAULT_MIN_DELAY = 0.5
+DEFAULT_MAX_DELAY = 1.5
 MAX_CONSECUTIVE_NOT_FOUND = 10
 
 
@@ -86,6 +87,18 @@ def parse_args():
         default=None,
         help="Optional custom output folder (default: <store_name>_Images).",
     )
+    parser.add_argument(
+        "--min-delay",
+        type=float,
+        default=DEFAULT_MIN_DELAY,
+        help=f"Minimum delay in seconds between requests (default: {DEFAULT_MIN_DELAY}).",
+    )
+    parser.add_argument(
+        "--max-delay",
+        type=float,
+        default=DEFAULT_MAX_DELAY,
+        help=f"Maximum delay in seconds between requests (default: {DEFAULT_MAX_DELAY}).",
+    )
 
     args = parser.parse_args()
 
@@ -97,6 +110,8 @@ def parse_args():
         parser.error("start_number must be 0 or greater.")
     if args.end_number < args.start_number:
         parser.error("end_number must be greater than or equal to start_number.")
+    if args.min_delay < 0 or args.max_delay < args.min_delay:
+        parser.error("Delays must be >= 0 and max-delay must be >= min-delay.")
 
     args.store_name = store
     if not args.output:
@@ -105,7 +120,14 @@ def parse_args():
     return args
 
 
-def download_images(store_name: str, start_number: int, end_number: int, save_folder: str) -> None:
+def download_images(
+    store_name: str,
+    start_number: int,
+    end_number: int,
+    save_folder: str,
+    min_delay: float = DEFAULT_MIN_DELAY,
+    max_delay: float = DEFAULT_MAX_DELAY,
+) -> None:
     """Download sequential images from <store_name>.kwickmenu.com/img/ into save_folder."""
     base_url = f"https://{store_name}.kwickmenu.com/img/"
     os.makedirs(save_folder, exist_ok=True)
@@ -178,10 +200,8 @@ def download_images(store_name: str, start_number: int, end_number: int, save_fo
                 break
 
             # Random delay between requests
-            if i < end_number:
-                delay = random.uniform(MIN_DELAY, MAX_DELAY)
-                print(f"Waiting {delay:.1f} seconds...\n")
-                time.sleep(delay)
+            if i < end_number and max_delay > 0:
+                time.sleep(random.uniform(min_delay, max_delay))
 
     print("\n========== SUMMARY ==========")
     print(f"Downloaded: {downloaded}")
@@ -197,4 +217,6 @@ if __name__ == "__main__":
         start_number=cli_args.start_number,
         end_number=cli_args.end_number,
         save_folder=cli_args.output,
+        min_delay=cli_args.min_delay,
+        max_delay=cli_args.max_delay,
     )
