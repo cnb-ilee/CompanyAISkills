@@ -8,12 +8,13 @@ A private monorepo of practical work scripts, small desktop utilities, reusable 
 - **Packaging:** `PyInstaller` (for standalone Windows `.exe` builds)
 
 ## Standard Commands
-- **Install dependencies:** `python -m pip install requests openpyxl pyinstaller`
-- **Run KwickPOS GUI:** `python src/kwickpos_image_downloader/kwickpos_gui.py`
-- **Run KwickPOS CLI:** `python src/kwickpos_image_downloader/DownloadImage.py <store_name> [start] [end] [--menu <file>]`
+- **Install editable package & deps:** `python -m pip install --no-build-isolation -e .`
+- **Run unit tests:** `python -m unittest discover -s tests -v`
+- **Run KwickPOS GUI:** `kwickpos-gui` (or `python -m kwickpos_image_downloader`)
+- **Run KwickPOS CLI:** `kwickpos-download <store_name> [start] [end] [--menu <file>]`
 - **Build Windows `.exe`:** `python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py`
-- **Run Clover Exporter:** `python src/clover_customer_export/export_customers.py -m <MERCHANT_ID> --test`
-- **Run Clover Importer:** `python src/clover_customer_export/import_customers.py -i <FILE> --dry-run`
+- **Run Clover Exporter:** `clover-export -m <MERCHANT_ID> --test`
+- **Run Clover Importer:** `clover-import -i <FILE> --dry-run`
 - **Syntax check:** `python -m py_compile src/kwickpos_image_downloader/*.py` (pass explicit paths in PowerShell)
 
 ## Project Structure

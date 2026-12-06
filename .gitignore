@@ -19,6 +19,9 @@ build/
 dist/
 *.egg-info/
 *.spec
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Built binaries & temporary files
 *.exe

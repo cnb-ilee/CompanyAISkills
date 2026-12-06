@@ -28,7 +28,10 @@ from typing import Callable, Dict, Optional, Tuple
 
 import requests
 
-from kwickpos_menu import build_item_filename
+try:
+    from .kwickpos_menu import build_item_filename
+except ImportError:
+    from kwickpos_menu import build_item_filename
 
 DEFAULT_MIN_DELAY = 0.5
 DEFAULT_MAX_DELAY = 1.5

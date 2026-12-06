@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helpfulscript"
+version = "1.0.0"
+description = "Practical work scripts, desktop utilities, and reusable AI skills for POS merchant operations."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "openpyxl>=3.1.0",
+]
+
+[project.optional-dependencies]
+build = [
+    "pyinstaller>=6.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+clover-export = "clover_customer_export.export_customers:main"
+clover-import = "clover_customer_export.import_customers:main"
+kwickpos-download = "kwickpos_image_downloader.DownloadImage:main"
+kwickpos-rename = "kwickpos_image_downloader.RenameImages:main"
+kwickpos-gui = "kwickpos_image_downloader.kwickpos_gui:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

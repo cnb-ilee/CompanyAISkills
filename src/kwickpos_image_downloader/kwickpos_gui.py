@@ -30,9 +30,14 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from kwickpos_downloader import download_images
-from kwickpos_menu import load_menu_items
-from version import __version__
+try:
+    from .kwickpos_downloader import download_images
+    from .kwickpos_menu import load_menu_items
+    from .version import __version__
+except ImportError:
+    from kwickpos_downloader import download_images
+    from kwickpos_menu import load_menu_items
+    from version import __version__
 
 
 class KwickPOSDownloaderApp:

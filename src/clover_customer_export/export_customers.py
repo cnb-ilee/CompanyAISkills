@@ -16,14 +16,24 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from clover_client import (
-    CloverAPIError,
-    CloverClient,
-    load_dotenv,
-    resolve_base_url,
-    resolve_credential,
-)
-from version import __version__
+try:
+    from .clover_client import (
+        CloverAPIError,
+        CloverClient,
+        load_dotenv,
+        resolve_base_url,
+        resolve_credential,
+    )
+    from .version import __version__
+except ImportError:
+    from clover_client import (
+        CloverAPIError,
+        CloverClient,
+        load_dotenv,
+        resolve_base_url,
+        resolve_credential,
+    )
+    from version import __version__
 
 CSV_COLUMNS = [
     "id",

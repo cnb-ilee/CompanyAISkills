@@ -21,22 +21,33 @@ Requirements:
     pip install requests openpyxl
 
 Usage:
-    python DownloadImage.py <store_name> [start_number] [end_number] [--menu MENU_FILE]
+    kwickpos-download <store_name> [start_number] [end_number] [--menu MENU_FILE]
+    python -m kwickpos_image_downloader download <store_name> [start_number] [end_number] [--menu MENU_FILE]
+    python src/kwickpos_image_downloader/DownloadImage.py <store_name> [start_number] [end_number] [--menu MENU_FILE]
 """
 
 import argparse
 import re
 
-from kwickpos_downloader import (
-    DEFAULT_MAX_DELAY,
-    DEFAULT_MIN_DELAY,
-    download_images,
-)
-from kwickpos_menu import load_menu_items
-from version import __version__
+try:
+    from .kwickpos_downloader import (
+        DEFAULT_MAX_DELAY,
+        DEFAULT_MIN_DELAY,
+        download_images,
+    )
+    from .kwickpos_menu import load_menu_items
+    from .version import __version__
+except ImportError:
+    from kwickpos_downloader import (
+        DEFAULT_MAX_DELAY,
+        DEFAULT_MIN_DELAY,
+        download_images,
+    )
+    from kwickpos_menu import load_menu_items
+    from version import __version__
 
 
-def parse_args():
+def parse_args(argv: list[str] | None = None):
     """Parse and validate command-line arguments."""
     parser = argparse.ArgumentParser(
         description="Download sequential menu images from a KwickMenu online ordering store."
@@ -90,7 +101,7 @@ def parse_args():
         help=f"Maximum delay in seconds between requests (default: {DEFAULT_MAX_DELAY}).",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     store = args.store_name.strip().lower()
     if not re.fullmatch(r"[a-z0-9-]+", store):
@@ -107,10 +118,11 @@ def parse_args():
     return args
 
 
-if __name__ == "__main__":
-    cli_args = parse_args()
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for downloading KwickPOS menu images."""
+    cli_args = parse_args(argv)
     menu_items = load_menu_items(cli_args.menu) if cli_args.menu else None
-    download_images(
+    summary = download_images(
         customer_name=cli_args.store_name,
         start_number=cli_args.start_number,
         end_number=cli_args.end_number,
@@ -119,3 +131,8 @@ if __name__ == "__main__":
         min_delay=cli_args.min_delay,
         max_delay=cli_args.max_delay,
     )
+    return 0 if not summary.get("stopped_early") or summary.get("reason") == "consecutive_missing" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,15 +11,22 @@ A private monorepo of practical scripts, small desktop utilities, reusable AI sk
 ## Getting Started
 
 ```powershell
-# Install dependencies
-python -m pip install requests openpyxl pyinstaller
+# Install packages & console scripts in editable mode
+python -m pip install --no-build-isolation -e .
 
-# Run the KwickPOS Image Downloader GUI
-python src/kwickpos_image_downloader/kwickpos_gui.py
+# Run the KwickPOS Image Downloader GUI (or: kwickpos-gui)
+python -m kwickpos_image_downloader
+
+# Run unit tests
+python -m unittest discover -s tests -v
 
 # Or build the standalone Windows .exe (outputs to dist/KwickPOSImageDownloader.exe)
 python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
 ```
+
+Console scripts installed by `pyproject.toml`:
+- `kwickpos-gui`, `kwickpos-download`, `kwickpos-rename`
+- `clover-export`, `clover-import`
 
 ## Available Projects (`src/`)
 
@@ -43,13 +50,14 @@ python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_imag
 
 | Skill | Version | Description |
 | :--- | :--- | :--- |
-| [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | AI skill prompt that turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and automatically fills in missing troubleshooting steps. |
+| [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | AI skill prompt that turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and automatically fills in missing troubleshooting steps. Linked globally via junction at `%USERPROFILE%\.agents\skills\korean-pos-merchant-support`. |
 
 ## Technical Notes & Docs (`docs/`)
 
 | Document | Description |
 | :--- | :--- |
 | [`clover_customer_export_conversation_notes.md`](./docs/clover_customer_export_conversation_notes.md) | Technical reference and handoff checklist for exporting large (~110,000) Clover POS customer lists. Covers dashboard timeout limitations, REST API pagination (`limit`/`offset`), rate-limit handling, and admin token permissions. |
+| [`TODO.md`](./docs/TODO.md) | Repository maintenance checklist and backlog items. |
 
 ## Project Structure
 
@@ -57,13 +65,16 @@ python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_imag
 HelpfulScript/
 ├── AGENTS.md                           # Cross-agent instructions, commands & guardrails
 ├── README.md                           # Master catalog & getting-started guide
+├── pyproject.toml                      # Package metadata, dependencies & console scripts
+├── .env.example                        # Template environment variables for Clover tools
 ├── .gitignore                          # Excludes build/, dist/, *.exe, *_Images/, secrets
 ├── .agents/
 │   └── rules/                          # Workspace-level agent rules
 ├── docs/                               # Architecture notes & technical references
 ├── skills/                             # Reusable AI skills (one folder per skill)
 │   └── korean-pos-merchant-support/
-└── src/                                # Small tools & scripts (one folder per project)
-    ├── clover_customer_export/
-    └── kwickpos_image_downloader/
+├── src/                                # Installable Python packages (one folder per project)
+│   ├── clover_customer_export/
+│   └── kwickpos_image_downloader/
+└── tests/                              # Unit tests for core non-API logic
 ```

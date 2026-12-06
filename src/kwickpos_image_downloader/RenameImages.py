@@ -12,14 +12,20 @@ Requirements:
     - `openpyxl` (`pip install openpyxl`) for `.xlsx` Excel files.
 
 Usage:
-    python RenameImages.py <image_folder> <menu_file> [--dry-run]
+    kwickpos-rename <image_folder> <menu_file> [--dry-run]
+    python -m kwickpos_image_downloader rename <image_folder> <menu_file> [--dry-run]
+    python src/kwickpos_image_downloader/RenameImages.py <image_folder> <menu_file> [--dry-run]
 """
 
 import argparse
 import os
 
-from kwickpos_menu import load_menu_items, sanitize_filename
-from version import __version__
+try:
+    from .kwickpos_menu import load_menu_items, sanitize_filename
+    from .version import __version__
+except ImportError:
+    from kwickpos_menu import load_menu_items, sanitize_filename
+    from version import __version__
 
 
 def rename_images(image_folder: str, menu_path: str, dry_run: bool = False) -> None:
@@ -73,7 +79,7 @@ def rename_images(image_folder: str, menu_path: str, dry_run: bool = False) -> N
     print("=============================")
 
 
-def parse_args():
+def parse_args(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(
         description="Rename downloaded KwickPOS <ID>.jpg images to <Category>_<ItemName>.jpg."
     )
@@ -90,9 +96,15 @@ def parse_args():
         action="store_true",
         help="Preview renames without modifying any files.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for renaming downloaded KwickPOS images."""
+    args = parse_args(argv)
+    rename_images(args.image_folder, args.menu_file, dry_run=args.dry_run)
+    return 0
 
 
 if __name__ == "__main__":
-    args = parse_args()
-    rename_images(args.image_folder, args.menu_file, dry_run=args.dry_run)
+    raise SystemExit(main())

@@ -12,30 +12,35 @@ Dependency-free Python 3.10+ toolkit for exporting large Clover POS customer lis
 ---
 
 ## Setup
-1. Copy `.env.example` to `.env`:
+1. Copy `.env.example` (at the repository root or in this folder) to `.env`:
    ```powershell
    Copy-Item .env.example .env
    ```
 2. Fill in `.env` (or pass `--merchant-id` / `--token` on the command line, or enter them when prompted).
    - Required permission on **Source** token: `Customers: Read`
    - Required permission on **Destination** token: `Customers: Write`
+3. Optional: install console scripts from the repository root:
+   ```powershell
+   python -m pip install --no-build-isolation -e .
+   ```
 
 ---
 
 ## 1. Export Customers
 Test connection (5 sample records):
 ```powershell
-python export_customers.py -m <SOURCE_MID> --test
+clover-export -m <SOURCE_MID> --test
+# or: python src/clover_customer_export/export_customers.py -m <SOURCE_MID> --test
 ```
 
 Run the full resumable export (with 80,000-row clean CSV chunks):
 ```powershell
-python export_customers.py -m <SOURCE_MID> --chunk-size 80000
+clover-export -m <SOURCE_MID> --chunk-size 80000
 ```
 
 Rebuild/re-chunk CSVs from an existing raw JSONL without calling the API:
 ```powershell
-python export_customers.py -m <SOURCE_MID> --output-dir output2 --finalize-only --chunk-size 80000
+clover-export -m <SOURCE_MID> --output-dir output2 --finalize-only --chunk-size 80000
 ```
 
 ---
@@ -43,17 +48,17 @@ python export_customers.py -m <SOURCE_MID> --output-dir output2 --finalize-only 
 ## 2. Import to Destination Clover Merchant
 Preview the first 3 payloads without making any API calls:
 ```powershell
-python import_customers.py -i output2/<SOURCE_MID>_customers_clean.jsonl --dry-run
+clover-import -i output2/<SOURCE_MID>_customers_clean.jsonl --dry-run
 ```
 
 Run a standalone **3-record test import** first:
 ```powershell
-python import_customers.py -i output2/<SOURCE_MID>_customers_clean.jsonl -m <DEST_MID> --test
+clover-import -i output2/<SOURCE_MID>_customers_clean.jsonl -m <DEST_MID> --test
 ```
 
 Run the full resumable import (runs 3 test records first and pauses for your `yes` confirmation before continuing):
 ```powershell
-python import_customers.py -i output2/<SOURCE_MID>_customers_clean.jsonl -m <DEST_MID>
+clover-import -i output2/<SOURCE_MID>_customers_clean.jsonl -m <DEST_MID>
 ```
 
 *(You can also import from a `.csv` file like `output2/<SOURCE_MID>_customers_clean_part_001.csv` if needed.)*
