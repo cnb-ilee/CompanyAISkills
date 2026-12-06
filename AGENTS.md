@@ -2,6 +2,17 @@
 
 A private monorepo of practical work scripts, small desktop utilities, reusable AI skills, and technical reference notes.
 
+## Session handoff
+
+`HANDOFF.md` carries the state of the work from one session to the next, for any agent.
+
+- At the start of a session, read `HANDOFF.md` before anything else and continue from its
+  "Next steps". Open other files only when a step points to them.
+- When the user asks for a handoff ("handoff", "update the handoff", "wrap up", or `/handoff`),
+  rewrite `HANDOFF.md` in place with the sections Goal right now, Where things stand, Next steps,
+  Open questions and Gotchas. Keep it under about 80 lines, link to files rather than copying
+  them, drop anything finished, update "Last updated", and never record secrets or one-time codes.
+
 ## Tech Stack
 - **Primary Languages / Runtime:** Python 3.14+ (Tkinter GUI, CLI utilities), Markdown (AI skills & docs)
 - **Package Manager:** `pip` (`python -m pip`)
