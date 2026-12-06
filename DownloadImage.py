@@ -24,8 +24,9 @@ Key Features & Workflow:
        - Uses a persistent HTTP session with custom User-Agent headers.
        - Adds a polite randomized delay (MIN_DELAY to MAX_DELAY seconds) between requests.
        - Gracefully halts execution if server rate limiting (HTTP 429) is encountered.
-    6. Robust Error Handling:
+    6. Robust Error Handling & Early Exit:
        - Handles 404 (file not found) and general network/connection failures cleanly.
+       - Stops gracefully if 10 consecutive image IDs are not found (404 / non-image).
        - Implements a request timeout (20s) to prevent hanging.
     7. Run Summary:
        Outputs totals for downloaded, skipped, and failed attempts upon completion.
@@ -53,6 +54,7 @@ import requests
 # Request delay: 3–6 seconds
 MIN_DELAY = 3
 MAX_DELAY = 6
+MAX_CONSECUTIVE_NOT_FOUND = 10
 
 
 def parse_args():
@@ -115,6 +117,7 @@ def download_images(store_name: str, start_number: int, end_number: int, save_fo
     downloaded = 0
     skipped = 0
     failed = 0
+    consecutive_not_found = 0
 
     with requests.Session() as session:
         session.headers.update({"User-Agent": "Mozilla/5.0"})
@@ -128,6 +131,7 @@ def download_images(store_name: str, start_number: int, end_number: int, save_fo
             if os.path.exists(save_path):
                 print(f"[SKIP] {filename} already exists")
                 skipped += 1
+                consecutive_not_found = 0
                 continue
 
             try:
@@ -142,13 +146,16 @@ def download_images(store_name: str, start_number: int, end_number: int, save_fo
 
                         print(f"[OK] Downloaded {filename}")
                         downloaded += 1
+                        consecutive_not_found = 0
                     else:
                         print(f"[SKIP] {filename} is not an image")
                         skipped += 1
+                        consecutive_not_found += 1
 
                 elif response.status_code == 404:
                     print(f"[NOT FOUND] {filename}")
                     skipped += 1
+                    consecutive_not_found += 1
 
                 elif response.status_code == 429:
                     print("[WARNING] Server rate limit detected.")
@@ -163,6 +170,12 @@ def download_images(store_name: str, start_number: int, end_number: int, save_fo
             except requests.RequestException as e:
                 print(f"[ERROR] {filename}: {e}")
                 failed += 1
+
+            if consecutive_not_found >= MAX_CONSECUTIVE_NOT_FOUND:
+                print(
+                    f"\n[INFO] No images found for {MAX_CONSECUTIVE_NOT_FOUND} consecutive IDs. Stopping gracefully."
+                )
+                break
 
             # Random delay between requests
             if i < end_number:
