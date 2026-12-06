@@ -8,8 +8,11 @@ A private repository of practical scripts, utilities, skills, and automation not
 
 | Script | Description |
 | :--- | :--- |
-| [`DownloadImage.py`](./DownloadImage.py) | Downloads menu and product images sequentially from KwickPOS / KwickMenu online ordering endpoints using CLI parameters for store name and start/end number range. Features rate limiting, image validation, and automatic skipping of already downloaded files. |
-| [`RenameImages.py`](./RenameImages.py) | Renames downloaded KwickPOS `<ID>.jpg` images to `<Category>_<ItemName>.jpg` using a KwickPOS menu export (`.csv` or `.xlsx`). Safely sanitizes filenames, handles duplicate names, and supports `--dry-run` previews. |
+| [`kwickpos_gui.py`](./kwickpos_gui.py) | Desktop GUI (and `.exe` entrypoint) for downloading KwickPOS / KwickMenu images with customer name, range (default 1–200), and optional Excel/CSV menu file. Rejects placeholder images under 50 bytes and stops gracefully after 10 consecutive missing/invalid images. |
+| [`kwickpos_downloader.py`](./kwickpos_downloader.py) | Reusable core downloader engine for KwickPOS images with `<50`-byte placeholder filtering, rate-limit protection, and progress/cancellation callbacks. |
+| [`kwickpos_menu.py`](./kwickpos_menu.py) | Reusable parser for KwickPOS `.csv`/`.xlsx` menu exports that extracts `Category Name` and `Item Name` strictly from the Items table (`KwickPOS-ID`) and sanitizes filenames. |
+| [`DownloadImage.py`](./DownloadImage.py) | CLI wrapper around `kwickpos_downloader` and `kwickpos_menu` for downloading KwickPOS images from the terminal. |
+| [`RenameImages.py`](./RenameImages.py) | CLI utility to rename already-downloaded KwickPOS `<ID>.jpg` images to `<Category>_<ItemName>.jpg` using a KwickPOS `.csv` or `.xlsx` menu export. |
 
 ## Skills & Technical Notes
 
