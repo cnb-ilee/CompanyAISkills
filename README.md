@@ -18,12 +18,12 @@ python -m pip install requests openpyxl pyinstaller
 python src/kwickpos_image_downloader/kwickpos_gui.py
 
 # Or build the standalone Windows .exe (outputs to dist/KwickPOSImageDownloader.exe)
-python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
+python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
 ```
 
 ## Available Projects (`src/`)
 
-### KwickPOS Image Downloader ([`src/kwickpos_image_downloader/`](./src/kwickpos_image_downloader/)) — `v1.0.0`
+### KwickPOS Image Downloader ([`src/kwickpos_image_downloader/`](./src/kwickpos_image_downloader/)) — `v1.0.1`
 | File | Description |
 | :--- | :--- |
 | [`kwickpos_gui.py`](./src/kwickpos_image_downloader/kwickpos_gui.py) | Desktop GUI (and `.exe` entrypoint) for downloading KwickPOS / KwickMenu images with customer name, range (default 1–200), and optional Excel/CSV menu file. Rejects placeholder images under 50 bytes and stops gracefully after 10 consecutive missing/invalid images. |

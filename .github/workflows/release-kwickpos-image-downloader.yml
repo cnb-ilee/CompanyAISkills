@@ -65,7 +65,7 @@ jobs:
       - name: Build Windows executable
         if: steps.check_release.outputs.exists == 'false'
         run: |
-          python -m PyInstaller --noconfirm --onefile --windowed --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
+          python -m PyInstaller --noconfirm --onefile --windowed --paths src/kwickpos_image_downloader --name KwickPOSImageDownloader src/kwickpos_image_downloader/kwickpos_gui.py
 
       - name: Publish GitHub Release
         if: steps.check_release.outputs.exists == 'false'
