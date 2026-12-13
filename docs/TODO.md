@@ -5,5 +5,7 @@
 - [x] Added `zoho-desk-ticket-writer` skill and `install.ps1`.
 - [x] Moved the KwickPOS Image Downloader and Clover Customer Export programs to the CompanyTools repository (2026-12-13).
 
+- [x] Added `version:` to the `zoho-desk-ticket-writer` frontmatter and `tests/test_skills.py` SKILL.md checks.
+
 ## Backlog
-- [ ] Add `version:` to the `zoho-desk-ticket-writer` frontmatter.
+- [ ] None.

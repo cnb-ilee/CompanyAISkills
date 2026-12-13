@@ -19,6 +19,7 @@ A private collection of reusable AI skills for POS merchant support work. Progra
 
 ## Standard Commands
 - **Link all skills into agents:** `.\install.ps1` (targets `%USERPROFILE%\.agents\skills` and `%USERPROFILE%\.claude\skills`)
+- **Check skills:** `.venv\Scripts\pytest -q` (validates each `SKILL.md` frontmatter and README catalog entry; run before committing)
 
 ## Project Structure
 - `skills/<skill-name>/` — One folder per skill: `SKILL.md` plus optional `scripts/`, `templates/`, `references/`

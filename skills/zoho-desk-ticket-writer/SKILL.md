@@ -1,5 +1,6 @@
 ---
 name: "zoho-desk-ticket-writer"
+version: 1.0.0
 description: "Write Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body."
 ---
 
