@@ -38,5 +38,6 @@ A private collection of reusable AI skills for POS merchant support work. Progra
 
 ## Version Control
 - Default branch: `main`
-- `origin` = personal dev repo (`ilsun-lee/CompanyAISkills`); `company` = company release repo (`cnb-ilee/CompanyAISkills`). Push to `company` only for vetted releases.
+- `origin` = personal dev repo (`ilsun-lee/CompanyAISkills`); everyday commits use the personal identity (global `user.name`/`user.email`).
+- `company` = company release repo (`cnb-ilee/CompanyAISkills`); it only receives release snapshot commits authored with the company identity, made by `promote.ps1` in the release-check skill. Never `git push company main` — the pre-push guard blocks personal commits there.
 - Keep commits focused.

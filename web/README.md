@@ -5,6 +5,7 @@ Each file here is one skill as a single Markdown file, for people who use an AI 
 | File | Skill |
 | :--- | :--- |
 | [`korean-pos-merchant-support.md`](./korean-pos-merchant-support.md) | Polite, step-by-step Korean SMS/KakaoTalk and email messages for merchants |
+| [`menu-ai-converter.md`](./menu-ai-converter.md) | Menu photos, PDFs or ordering pages into a MenuVisualizer menu JSON plus an audit report |
 | [`zoho-desk-ticket-writer.md`](./zoho-desk-ticket-writer.md) | Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes |
 
 ## How to use

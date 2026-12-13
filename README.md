@@ -11,6 +11,7 @@ Use Claude.ai, ChatGPT or Gemini in the browser instead of the desktop setup? Do
 | Skill | Web file |
 | :--- | :--- |
 | `korean-pos-merchant-support` | [`web/korean-pos-merchant-support.md`](./web/korean-pos-merchant-support.md) |
+| `menu-ai-converter` | [`web/menu-ai-converter.md`](./web/menu-ai-converter.md) |
 | `zoho-desk-ticket-writer` | [`web/zoho-desk-ticket-writer.md`](./web/zoho-desk-ticket-writer.md) |
 
 Then attach it to a chat and say *"Follow the instructions in this file"*, or paste it into a Project's (or Gem's) custom instructions so every chat uses it. See [`web/README.md`](./web/README.md) for step-by-step help.
@@ -38,6 +39,7 @@ python -m venv .venv; .venv\Scripts\pip install pytest
 | Skill | Version | Description |
 | :--- | :--- | :--- |
 | [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | Turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and fills in missing troubleshooting steps. |
+| [`menu-ai-converter`](./skills/menu-ai-converter/SKILL.md) | `1.0.0` | Converts restaurant menu PDFs, photos and online ordering pages into a 4-tier menu JSON for MenuVisualizer in 4 phases (items, options, pricing, QA), plus an audit report of anything the owner must confirm. |
 | [`zoho-desk-ticket-writer`](./skills/zoho-desk-ticket-writer/SKILL.md) | `1.0.0` | Writes Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body. |
 
 ## Docs (`docs/`)
@@ -62,5 +64,6 @@ CompanyAISkills/
 ├── docs/                               # Maintenance notes
 └── skills/                             # Reusable AI skills (one folder per skill)
     ├── korean-pos-merchant-support/
+    ├── menu-ai-converter/
     └── zoho-desk-ticket-writer/
 ```
