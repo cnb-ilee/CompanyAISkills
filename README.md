@@ -1,0 +1,66 @@
+# CompanyAISkills
+
+A private collection of reusable AI skills for daily POS merchant support work. Each skill is a folder under `skills/` with a `SKILL.md`, linked into Claude Code and other agents by `install.ps1`.
+
+Company programs and scripts (Diff POS Menus, KwickPOS Image Downloader, Clover Customer Export) live in the separate **CompanyTools** repository.
+
+## Using a skill in a web browser (no install)
+
+Use Claude.ai, ChatGPT or Gemini in the browser instead of the desktop setup? Download the skill's single file from the [`web/`](./web/) folder:
+
+| Skill | Web file |
+| :--- | :--- |
+| `korean-pos-merchant-support` | [`web/korean-pos-merchant-support.md`](./web/korean-pos-merchant-support.md) |
+| `zoho-desk-ticket-writer` | [`web/zoho-desk-ticket-writer.md`](./web/zoho-desk-ticket-writer.md) |
+
+Then attach it to a chat and say *"Follow the instructions in this file"*, or paste it into a Project's (or Gem's) custom instructions so every chat uses it. See [`web/README.md`](./web/README.md) for step-by-step help.
+
+## Getting Started (desktop)
+
+```powershell
+# Link every skill in ./skills/ into %USERPROFILE%\.agents\skills and %USERPROFILE%\.claude\skills
+.\install.ps1
+```
+
+The links are directory junctions, so edits in this repo show up immediately in every agent.
+
+```powershell
+# After editing a SKILL.md, regenerate its web version in web/
+python build_web.py
+
+# Check every SKILL.md (frontmatter, README entry) and that web/ is up to date
+python -m venv .venv; .venv\Scripts\pip install pytest
+.venv\Scripts\pytest -q
+```
+
+## AI Skills (`skills/`)
+
+| Skill | Version | Description |
+| :--- | :--- | :--- |
+| [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | Turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and fills in missing troubleshooting steps. |
+| [`zoho-desk-ticket-writer`](./skills/zoho-desk-ticket-writer/SKILL.md) | `1.0.0` | Writes Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body. |
+
+## Docs (`docs/`)
+
+| Document | Description |
+| :--- | :--- |
+| [`TODO.md`](./docs/TODO.md) | Repository maintenance checklist and backlog items. |
+
+## Project Structure
+
+```text
+CompanyAISkills/
+├── AGENTS.md                           # Cross-agent instructions & guardrails
+├── HANDOFF.md                          # Session handoff notes
+├── README.md                           # Skill catalog & getting-started guide
+├── install.ps1                         # Links skills into ~/.agents/skills and ~/.claude/skills
+├── build_web.py                        # Generates web/<skill>.md from each SKILL.md
+├── tests/                              # SKILL.md and web/ checks (pytest)
+├── web/                                # Single-file skill versions for web chat users (generated)
+├── .agents/
+│   └── rules/                          # Workspace-level agent rules
+├── docs/                               # Maintenance notes
+└── skills/                             # Reusable AI skills (one folder per skill)
+    ├── korean-pos-merchant-support/
+    └── zoho-desk-ticket-writer/
+```

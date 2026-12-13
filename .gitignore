@@ -1,0 +1,53 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+*.egg-info/
+*.spec
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Built binaries & temporary files
+*.exe
+*.log
+*.tmp
+*.bak
+
+# Downloaded media / output folders & exported PII
+*_Images/
+downloads/
+output/
+output*/
+*.csv
+*.jsonl
+*.zip
+*_checkpoint.json
+
+# Operating System Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
