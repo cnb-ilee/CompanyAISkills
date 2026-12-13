@@ -35,6 +35,7 @@ A private collection of reusable AI skills for POS merchant support work. Progra
 4. **Versioning:** Keep a semantic version (`version: x.y.z`) in each skill's `SKILL.md` frontmatter and update `README.md` when bumping it.
 5. **Linking:** After adding a skill, run `.\install.ps1` to link it into every agent.
 6. **Web versions:** `web/` is generated — never edit it by hand. After any `SKILL.md` change, run `python build_web.py` and commit the result. When adding or removing a skill, also update the tables in `README.md` and `web/README.md`. Write skills so they still work in a web chat: anything a `scripts/` file does should be described in plain words in the skill, so the web version can tell the AI to do it by hand.
+7. **No `$` before digits in a skill:** Claude Code replaces `$0`, `$1`, … with the words typed after the skill name, so write prices as `1.50`, not `$1.50` (a test enforces this).
 
 ## Version Control
 - Default branch: `main`

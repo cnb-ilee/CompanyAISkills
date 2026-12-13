@@ -39,7 +39,7 @@ python -m venv .venv; .venv\Scripts\pip install pytest
 | Skill | Version | Description |
 | :--- | :--- | :--- |
 | [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | Turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and fills in missing troubleshooting steps. |
-| [`menu-ai-converter`](./skills/menu-ai-converter/SKILL.md) | `1.0.0` | Converts restaurant menu PDFs, photos and online ordering pages into a 4-tier menu JSON for MenuVisualizer in 4 phases (items, options, pricing, QA), plus an audit report of anything the owner must confirm. |
+| [`menu-ai-converter`](./skills/menu-ai-converter/SKILL.md) | `1.0.1` | Converts restaurant menu PDFs, photos and online ordering pages into a 4-tier menu JSON for MenuVisualizer in 4 phases (items, options, pricing, QA), plus an audit report of anything the owner must confirm. |
 | [`zoho-desk-ticket-writer`](./skills/zoho-desk-ticket-writer/SKILL.md) | `1.0.0` | Writes Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body. |
 
 ## Docs (`docs/`)

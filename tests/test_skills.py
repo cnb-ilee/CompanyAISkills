@@ -6,6 +6,7 @@ What it checks, for each folder in skills/:
 - `description` is present and non-empty
 - `version` is a semantic version (MAJOR.MINOR.PATCH)
 - the README.md skill catalog links to the skill
+- no "$" followed by a digit (Claude Code would replace it with typed arguments)
 
 Requirements: Python 3.10+ and pytest (no other dependencies).
 Run from the repo root:  pytest -q
@@ -53,6 +54,15 @@ def test_skill_frontmatter(skill_dir: Path) -> None:
     assert fm.get("name") == skill_dir.name, "name must match the folder name"
     assert fm.get("description"), "description must not be empty"
     assert SEMVER.match(fm.get("version", "")), "version must be MAJOR.MINOR.PATCH"
+
+
+@pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda p: p.name)
+def test_no_argument_placeholders(skill_dir: Path) -> None:
+    """Claude Code replaces $0, $1, ... in a skill with the words typed after the
+    skill name, so "$1.50" turns into "<word>.50". Write amounts without the "$"."""
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    hits = sorted(set(re.findall(r"\$\d+", text)))
+    assert not hits, f"remove the '$' before digits (Claude Code treats them as argument slots): {hits}"
 
 
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda p: p.name)
