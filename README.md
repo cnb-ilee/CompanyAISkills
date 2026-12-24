@@ -19,6 +19,29 @@ Then attach it to a chat and say *"Follow the instructions in this file"*, or pa
 
 ## Getting Started (desktop)
 
+### Install with `npx` (no clone needed)
+
+```powershell
+# Interactive: choose which skills to install globally
+npx skills add cnb-ilee/CompanyAISkills -g
+
+# Install all skills at once (no prompts, all detected agents)
+npx skills add cnb-ilee/CompanyAISkills -g --all
+
+# Install only specific skills
+npx skills add cnb-ilee/CompanyAISkills -g --skill menu-ai-converter zoho-desk-ticket-writer
+
+# Install all except specific skills
+npx skills add cnb-ilee/CompanyAISkills -g --exclude clover-cellular-call-list
+
+# List available skills without installing
+npx skills add cnb-ilee/CompanyAISkills --list
+```
+
+*(Note: Omit `-g` to install only into the current project directory instead of globally.)*
+
+### Link locally (for contributors)
+
 ```powershell
 # Link every skill in ./skills/ into %USERPROFILE%\.agents\skills and %USERPROFILE%\.claude\skills
 .\install.ps1
@@ -41,8 +64,8 @@ python -m venv .venv; .venv\Scripts\pip install pytest
 | :--- | :--- | :--- |
 | [`clover-cellular-call-list`](./skills/clover-cellular-call-list/SKILL.md) | `1.0.1` | Turns Clover's quarterly cellular data (Wireless Manager) merchant list into an Excel call list. Looks each MID up in Zoho Desk, checks the name, gathers phones from contacts and ticket comments, and summarizes the cellular on/off history. |
 | [`korean-pos-merchant-support`](./skills/korean-pos-merchant-support/SKILL.md) | `1.0.0` | Turns rough POS ISO agent notes into polite, step-by-step Korean SMS/KakaoTalk and email messages for older Korean business owners. Includes a plain-language hardware glossary and fills in missing troubleshooting steps. |
-| [`menu-ai-converter`](./skills/menu-ai-converter/SKILL.md) | `1.0.1` | Converts restaurant menu PDFs, photos and online ordering pages into a 4-tier menu JSON for MenuVisualizer in 4 phases (items, options, pricing, QA), plus an audit report of anything the owner must confirm. |
-| [`zoho-desk-ticket-writer`](./skills/zoho-desk-ticket-writer/SKILL.md) | `1.0.0` | Writes Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body. |
+| [`menu-ai-converter`](./skills/menu-ai-converter/SKILL.md) | `1.4.1` | Converts restaurant menu PDFs, photos and online ordering pages into a 4-tier menu JSON for MenuVisualizer in 4 phases (items, options, pricing, QA), plus an audit report of anything the owner must confirm. |
+| [`zoho-desk-ticket-writer`](./skills/zoho-desk-ticket-writer/SKILL.md) | `2.1.0` | Writes Zoho Desk POS tickets (Menu, Call Log, Tech, Admin) from rough notes, with a copy-ready subject separate from the body. |
 
 ## Docs (`docs/`)
 
