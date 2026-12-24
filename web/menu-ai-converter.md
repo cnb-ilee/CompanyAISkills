@@ -2,7 +2,7 @@
 
 # Menu AI Converter
 
-_Web version of the `menu-ai-converter` skill · v1.0.1_
+_Web version of the `menu-ai-converter` skill · v1.4.1_
 
 > **How to use this in a web chat (Claude.ai, ChatGPT, Gemini):**
 > - **One chat:** attach this file and say *"Follow the instructions in this file"*, then paste your notes.
@@ -19,7 +19,39 @@ _Web version of the `menu-ai-converter` skill · v1.0.1_
 1. **Input:** the user attaches menu photos or PDFs (several pages or photos make up one menu), or gives an online ordering link. If you cannot open the link, ask the user for screenshots or the copied menu text instead. Never guess a menu you could not read.
 2. **Work through the 4 phases** in section 3, in order. In a single chat you can run all four yourself; the prompts there can also be pasted one by one into any AI chat.
 3. **Deliver** the JSON file and the audit report described in section 4.
-4. **Next step for the user:** upload the `.json` into MenuVisualizer (**Upload** accepts `.json` menu trees), review it there, fix anything in the audit report, then export the Clover or KwickPOS import spreadsheet.
+4. **Show the menu:** as soon as the JSON is saved, show it to the user. Try A, then B, then C, and stop at the first that works. Showing the menu is a convenience: whatever fails here, the JSON and audit report from step 3 stand, and steps 5–7 still happen. Every time you fall back, tell the user in one plain sentence what did not work and why (from the script's `RESULT:` line), plus the fix if there is one. Do not install anything and do not ask the user to.
+   - **A. MenuVisualizer desktop app (preferred, Windows):** run
+     ```
+     powershell -ExecutionPolicy Bypass -File "<this skill's folder>\scripts\open-in-visualizer.ps1" -Path "<full path to the .json>"
+     ```
+     It opens MenuVisualizer in live mode at its own default size and position; never move or resize the MenuVisualizer or Claude windows. MenuVisualizer then **reloads the menu by itself within about two seconds of every save** and keeps the selected node, so run the script once per menu, not after each edit; run it again only for a different JSON file (an open live-mode app just switches to it). The script finds the app at `-Exe`, else the `MENU_VISUALIZER_EXE` environment variable, else `Downloads\MenuVisualizerEXE\MenuVisualizer.exe`, and its last line is `RESULT: <code> <explanation>`:
+     | Code | Meaning | What to do |
+     | --- | --- | --- |
+     | 0 | Showing | Go on to step 5. |
+     | 3 | App not found | **Ask the user** (with a question tool if you have one, as one question): say where you looked, then offer *I'll give the path to MenuVisualizer.exe* (they type it) or *Use the browser preview instead*. With a path, run the script again with `-Exe "<path>"`; if that works, offer to remember it for next time by setting the user's `MENU_VISUALIZER_EXE` environment variable (only on their yes; on Windows `setx MENU_VISUALIZER_EXE "<path>"`, which takes effect in new sessions). If the path also fails, say why and go to B. If they choose the browser, go to B. |
+     | 4 | App too old for live mode | Tell the user their MenuVisualizer.exe needs updating for live preview. Go to B. |
+     | 5 | App is open in normal mode | Ask the user to close MenuVisualizer (after saving anything they need), then run the script again. Never close it yourself. If they would rather not, go to B. |
+     | 1 or no PowerShell | Other failure, or not Windows | Tell the user the error in one sentence (skip this on Mac/Linux, where the app does not run). Go to B. |
+   - **B. Browser preview (no install, any OS):** render a preview page next to the JSON with the script in this skill's `scripts/` folder (it needs only Python 3, or PowerShell on Windows):
+     ```
+     python  "<this skill's folder>/scripts/render_preview.py" "<path to the .json>"
+     powershell -ExecutionPolicy Bypass -File "<this skill's folder>\scripts\render_preview.ps1" -Path "<path to the .json>"
+     ```
+     It writes `<name>.preview.html` beside the JSON and prints its path and `file://` URL. Open that URL in the browser your agent can drive (in the Claude desktop app, the built-in browser pane beside the chat). After each round of edits, run the script again and reload the page.
+     - **If the browser will not open the `file://` URL** (some agent browsers only open web addresses): render into a new empty folder (`-o <new folder>/<name>.preview.html`, or `-Out` for the PowerShell script) so it holds nothing else, serve only that folder on this computer with `python -m http.server <free port> --bind 127.0.0.1 --directory "<new folder>"`, and open `http://127.0.0.1:<port>/<name>.preview.html`. Stop the server once the page has loaded (the page stays open); start it again for each reload. Never serve the user's own folders.
+     - If you cannot run either script or have no browser you can drive, go to C.
+   - **C. Manual:** tell the user to open `viewer/menu-viewer.html` from this skill's folder (give the full path) in any browser and load the JSON with its **Import** button (and import it again after each change). It works offline and needs nothing installed.
+   - **Finally**, tell the user in one line what is showing (A, B or C) and where the JSON and audit report are. Example: *"Showing in MenuVisualizer (live). Files: C:\Menus\sakura_menu.json and sakura_audit.md."*
+
+   In A and B the user sees MenuVisualizer's own interface (menu hierarchy tree, Node Inspector, Issues tab). The browser page is built into one file from the MenuVisualizer project, so it looks and audits the same as the desktop app, and its Issues tab also checks the rules in section 2: items that would ring up at 0.00, shared group names with different options, "choice of" with no options, broken min/max, empty groups and leftover `raw_options`. "No printers / routing" issues are expected in both, since a printed menu has no printer setup. Excel import and export need the desktop app.
+5. **Ask the open questions:** right after step 4, **whether or not a preview could be shown**, go through the audit report's open questions (everything it lists for confirmation: missing or blurry prices, market-price items, placeholder option lists, scope questions, suspected typos) and **ask them in the chat**. Do not just point the user at the `.md` file.
+   - **Order:** ask the ones that change what a customer pays first (missing, blurry or 0.00 prices, market price), then which items an option applies to, then placeholder lists, then spelling.
+   - **Each question** stands on its own: name the item (and category), quote what the menu shows in a few words, say what the JSON does now, and offer 2–4 concrete answers drawn from the menu, the current choice first. Example: *"Sandwiches: the menu says 'Add fries +2' under Burgers only. Right now it is on the 3 burgers. Should it also go on the 4 sandwiches?"*: *Burgers only (as now)* / *Burgers and sandwiches*.
+   - **How to ask:** if you have a question tool (such as AskUserQuestion), use it, up to 4 questions per round. Otherwise send one numbered list, each with its options, so the user can answer briefly ("1 B, 2 keep, 3 price 4.50"). Ask in rounds until nothing is left or the user says to stop.
+   - **After each round:** apply the answers to the JSON (with option B, re-render and reload the page; with C, ask the user to import it again), and update the audit report (see section 4). An answer like "skip", "not sure" or "ask the owner" leaves that question open, marked *Ask the owner*. Never fill in a price or choice the user did not give: keep the current value and leave the question open.
+6. **Fix loop:** while the user reviews the menu, make every correction **in the same JSON file** (edit it in place; do not save a new file per revision). MenuVisualizer (option A) picks up each save by itself; with the browser page (option B), run the script again and reload; with C, the user imports the file again. If the JSON no longer parses, A and B show the line and column of the error. Use the Issues list as your own checklist too, and keep the audit report in step with the fixes.
+   - `viewer/menu-viewer.html` is generated: do not edit it by hand. To pick up MenuVisualizer changes, run `tools/standalone_preview/build_preview.py --out <this skill>/viewer/menu-viewer.html` in the MenuVisualizer project.
+7. **Next step for the user:** once they are satisfied, export the Clover or KwickPOS import spreadsheet from MenuVisualizer (with B or C, first load the `.json` there with **Import**, on any computer that has the app).
 
 ## 1. System Architecture & The Streamlined 4-Tier Tree
 
@@ -354,3 +386,17 @@ Once the AI generates the finalized menu tree:
    * Ensure every `Group Name` is unique per distinct option set.
    * Separate multiple modifier groups on an item using a clean semicolon delimiter (`;`) with **no trailing spaces** (e.g., `Choose 2 Eggs;Choice of Side;Choice of Meat`).
 3. **Deliver Audit Report as a Downloadable `.md` File:** Always populate and save the Section B "AUDIT & ATTENTION REPORT" as a standalone Markdown file (e.g., `<restaurant_name>_audit.md`) alongside `<restaurant_name>_menu.json` for the end user to download and review flagged items (e.g., Variable / Market Price items, unlisted prices, placeholder veggie lists, or ambiguous modifier scopes).
+   * The report is also the record of the questions asked in the chat (How to use, step 5). Keep two sections and update the file after every round of answers:
+     * **Open questions:** numbered, each with the item, what the menu shows, what the JSON does now, and the options. Mark the ones the user passed on as *Ask the owner*.
+     * **Resolved:** each answered question with the answer and what changed in the JSON (e.g. *"Udon: added 'Broth Choice' (Pork, Miso, Soy at 0.00), confirmed in chat 2026-12-17"*).
+   * Never delete a question: move it from Open to Resolved. When nothing is open, say so at the top of the report.
+
+---
+
+## Steps that use scripts in the desktop version
+
+The desktop version runs the scripts below. They cannot run in a web chat. When a step calls for one, do the same work yourself from the description, or tell the user exactly what to do by hand. Never claim a script was run.
+
+- `scripts/open-in-visualizer.ps1`: .SYNOPSIS Show a menu tree JSON in the MenuVisualizer desktop app, live.
+- `scripts/render_preview.ps1`: .SYNOPSIS Build a self-contained HTML preview of a menu tree JSON (Windows, no Python needed).
+- `scripts/render_preview.py`: !/usr/bin/env python3
